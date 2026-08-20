@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IASA 익명 청원</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&display=swap');
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #f8fafc; }
+        .category-tab.active { border-bottom: 3px solid #4338ca; color: #4338ca; font-weight: bold; }
+        .post-card { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <!-- 네비게이션 -->
+    <nav class="bg-indigo-900 text-white shadow-md p-4 sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 onclick="filterPosts('전체')" class="text-xl font-bold cursor-pointer hover:text-indigo-200 transition">
+                IASA <span class="font-light text-indigo-300">익명 청원</span>
+            </h1>
+            <button onclick="openModal()" class="bg-indigo-600 text-white px-5 py-2 rounded-full font-bold text-sm hover:bg-indigo-500 transition shadow-lg">
+                <i class="fa-solid fa-pen-nib mr-1"></i> 청원하기
+            </button>
+        </div>
+    </nav>
+
+    <!-- 카테고리 필터 바 -->
+    <div class="bg-white border-b sticky top-[64px] z-40">
+        <div class="container mx-auto px-4">
+            <div id="categoryBar" class="flex space-x-6 overflow-x-auto whitespace-nowrap py-3 no-scrollbar text-sm text-gray-500">
+                <button onclick="filterPosts('전체')" class="category-tab active pb-1">전체</button>
+                <button onclick="filterPosts('학업/연구')" class="category-tab pb-1">학업/연구</button>
+                <button onclick="filterPosts('기숙사/식당')" class="category-tab pb-1">기숙사/식당</button>
+                <button onclick="filterPosts('시설/장비')" class="category-tab pb-1">시설/장비</button>
+                <button onclick="filterPosts('학생활동')" class="category-tab pb-1">학생활동</button>
+                <button onclick="filterPosts('인권/복지')" class="category-tab pb-1">인권/복지</button>
+                <button onclick="filterPosts('기타')" class="category-tab pb-1">기타</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="container mx-auto mt-6 px-4 max-w-3xl">
+        <div id="postList" class="space-y-4 mb-20">
+            <!-- 게시글이 자바스크립트로 주입됩니다 -->
+        </div>
+    </main>
+
+    <!-- 글쓰기 모달 -->
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-60 hidden flex items-center justify-center p-4 z-[100] backdrop-blur-sm">
+        <div class="bg-white rounded-2xl w-full max-w-lg p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold text-gray-800">새 청원 등록</h2>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-bold text-gray-700 mb-2">청원 분야</label>
+                <div id="modalCategoryGroup" class="grid grid-cols-3 gap-2">
+                    <button onclick="selectModalCategory(this)" class="m-cat-btn p-2 border rounded-lg text-sm bg-indigo-50 border-indigo-500 text-indigo-700 font-bold" data-val="학업/연구">학업/연구</button>
+                    <button onclick="selectModalCategory(this)" class="m-cat-btn p-2 border rounded-lg text-sm text-gray-500" data-val="기숙사/식당">기숙사/식당</button>
+                    <button onclick="selectModalCategory(this)" class="m-cat-btn p-2 border rounded-lg text-sm text-gray-500" data-val="시설/장비">시설/장비</button>
+                    <button onclick="selectModalCategory(this)" class="m-cat-btn p-2 border rounded-lg text-sm text-gray-500" data-val="학생활동">학생활동</button>
+                    <button onclick="selectModalCategory(this)" class="m-cat-btn p-2 border rounded-lg text-sm text-gray-500" data-val="인권/복지">인권/복지</button>
+                    <button onclick="selectModalCategory(this)" class="m-cat-btn p-2 border rounded-lg text-sm text-gray-500" data-val="기타">기타</button>
+                </div>
+                <input type="hidden" id="categoryValue" value="학업/연구">
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-bold text-gray-700 mb-2">청원 제목</label>
+                <input id="postTitle" type="text" placeholder="제목을 입력하세요" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-bold text-gray-700 mb-2">상세 내용</label>
+                <textarea id="postContent" placeholder="청원 내용을 입력하세요" rows="4" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-bold text-gray-700 mb-2">삭제 비밀번호 (4자리)</label>
+                <input id="postPw" type="password" maxlength="4" placeholder="숫자 4자리 입력" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+
+            <button onclick="submitPost()" class="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition">등록하기</button>
+        </div>
+    </div>
+
+    <script>
+        let posts = JSON.parse(localStorage.getItem('iasa_petitions')) || [];
+        let currentFilter = '전체';
+
+        // 초기 실행
+        window.onload = () => renderPosts();
+
+        function openModal() { document.getElementById('modal').classList.remove('hidden'); }
+        function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+
+        function selectModalCategory(btn) {
+            document.querySelectorAll('.m-cat-btn').forEach(b => {
+                b.classList.remove('bg-indigo-50', 'border-indigo-500', 'text-indigo-700', 'font-bold');
+                b.classList.add('text-gray-500');
+            });
+            btn.classList.add('bg-indigo-50', 'border-indigo-500', 'text-indigo-700', 'font-bold');
+            document.getElementById('categoryValue').value = btn.getAttribute('data-val');
+        }
+
+        function submitPost() {
+            const category = document.getElementById('categoryValue').value;
+            const title = document.getElementById('postTitle').value;
+            const content = document.getElementById('postContent').value;
+            const pw = document.getElementById('postPw').value;
+
+            if (!title || !content || pw.length < 4) {
+                alert('제목, 내용, 비밀번호 4자리를 모두 입력해주세요.');
+                return;
+            }
+
+            const newPost = {
+                id: Date.now(),
+                category,
+                title,
+                content,
+                pw,
+                date: new Date().toLocaleDateString(),
+                votes: 0
+            };
+
+            posts.unshift(newPost);
+            saveAndRender();
+            
+            // 초기화
+            document.getElementById('postTitle').value = '';
+            document.getElementById('postContent').value = '';
+            document.getElementById('postPw').value = '';
+            closeModal();
+        }
+
+        function filterPosts(category) {
+            currentFilter = category;
+            // 탭 스타일 변경
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.innerText === category);
+            });
+            renderPosts();
+        }
+
+        function upvote(id) {
+            const post = posts.find(p => p.id === id);
+            if (post) {
+                post.votes++;
+                saveAndRender();
+            }
+        }
+
+        function deletePost(id) {
+            const pw = prompt('삭제 비밀번호 4자리를 입력하세요:');
+            const post = posts.find(p => p.id === id);
+            if (post && post.pw === pw) {
+                posts = posts.filter(p => p.id !== id);
+                saveAndRender();
+                alert('삭제되었습니다.');
+            } else {
+                alert('비밀번호가 틀렸습니다.');
+            }
+        }
+
+        function saveAndRender() {
+            localStorage.setItem('iasa_petitions', JSON.stringify(posts));
+            renderPosts();
+        }
+
+        function renderPosts() {
+            const listDiv = document.getElementById('postList');
+            listDiv.innerHTML = '';
+
+            const filteredPosts = currentFilter === '전체' 
+                ? posts 
+                : posts.filter(p => p.category === currentFilter);
+
+            if (filteredPosts.length === 0) {
+                listDiv.innerHTML = `
+                    <div class="py-20 text-center border-2 border-dashed border-gray-200 rounded-2xl">
+                        <p class="text-gray-400">등록된 청원이 없습니다.</p>
+                    </div>`;
+                return;
+            }
+
+            filteredPosts.forEach(post => {
+                const card = document.createElement('div');
+                card.className = 'post-card bg-white p-6 rounded-xl shadow-sm border border-gray-200';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded">${post.category}</span>
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs text-gray-400">${post.date}</span>
+                            <button onclick="deletePost(${post.id})" class="text-gray-300 hover:text-red-400 transition"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 text-gray-800">${post.title}</h3>
+                    <p class="text-gray-600 text-sm mb-4 leading-relaxed whitespace-pre-wrap">${post.content}</p>
+                    <div class="flex justify-between items-center border-t pt-4">
+                        <span class="text-sm text-gray-400"><i class="fa-solid fa-user-secret mr-1"></i> 익명 학우</span>
+                        <button onclick="upvote(${post.id})" class="flex items-center space-x-2 bg-gray-50 px-4 py-2 rounded-full hover:bg-indigo-50 hover:text-indigo-600 transition group">
+                            <i class="fa-solid fa-thumbs-up"></i>
+                            <span class="font-bold text-sm">동의 ${post.votes}</span>
+                        </button>
+                    </div>
+                `;
+                listDiv.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
